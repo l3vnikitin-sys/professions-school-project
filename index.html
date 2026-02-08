@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кто ты по профессии? — Тест</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Экран с персонажем и миром -->
+  <div id="game-screen">
+    <div class="game-hud">
+      <span>Подойди к предмету и нажми <kbd>E</kbd></span>
+      <span class="game-hud-keys"><kbd>W A S D</kbd> или <kbd>↑ ← ↓ →</kbd> — движение</span>
+    </div>
+    <div class="world" id="world">
+      <div class="world-bg-img" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22900%22 height=%22420%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%2210%25%22 y=%2210%25%22 width=%2280%25%22 height=%2280%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%222%22 rx=%228%22/%3E%3C/svg%3E');"></div>
+      <div class="world-floor"></div>
+      <div class="world-deco world-deco-1" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22120%22%3E%3Crect fill=%22%232d2d35%22 width=%22100%25%22 height=%22100%25%22 rx=%224%22/%3E%3C/svg%3E');"></div>
+      <div class="world-deco world-deco-2" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22120%22%3E%3Crect fill=%22%232d2d35%22 width=%22100%25%22 height=%22100%25%22 rx=%224%22/%3E%3C/svg%3E');"></div>
+      <div class="world-deco world-deco-3" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22100%22%3E%3Crect fill=%22%232d2d35%22 width=%22100%25%22 height=%22100%25%22 rx=%224%22/%3E%3C/svg%3E');"></div>
+      <div class="world-deco world-deco-4" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22110%22%3E%3Crect fill=%22%232d2d35%22 width=%22100%25%22 height=%22100%25%22 rx=%224%22/%3E%3C/svg%3E');"></div>
+      <div class="world-deco world-deco-5" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22110%22%3E%3Crect fill=%22%232d2d35%22 width=%22100%25%22 height=%22100%25%22 rx=%224%22/%3E%3C/svg%3E');"></div>
+      <div class="character-shadow" id="characterShadow"></div>
+      <div class="character" id="character">
+        <span class="interact-bubble" id="interactBubble">👆</span>
+        <div class="character-inner"><span class="char-emoji">🧑</span></div>
+      </div>
+      <div class="obj obj-1" id="obj1" data-action="start_quiz" data-label="Тест профессий">
+        <span class="obj-hint">[E] Начать тест</span>
+        <span class="obj-icon">📋</span>
+        <span class="obj-label">Тест профессий</span>
+      </div>
+      <div class="obj obj-2" id="obj2" data-action="minigame_guess" data-label="Книжная полка">
+        <span class="obj-hint">[E] Игра: Угадай профессию</span>
+        <span class="obj-icon">📚</span>
+        <span class="obj-label">Угадай профессию</span>
+      </div>
+      <div class="obj obj-3" id="obj3" data-action="minigame_memory" data-label="Компьютер">
+        <span class="obj-hint">[E] Игра: Память</span>
+        <span class="obj-icon">💻</span>
+        <span class="obj-label">Мини-игра: Память</span>
+      </div>
+      <div class="obj obj-4" id="obj4" data-action="minigame_catch" data-label="Доска">
+        <span class="obj-hint">[E] Игра: Поймай профессии</span>
+        <span class="obj-icon">📌</span>
+        <span class="obj-label">Мини-игра: Поймай</span>
+      </div>
+      <div class="obj obj-5" id="obj5" data-action="hint" data-label="Растение">
+        <span class="obj-hint">[E] Полить</span>
+        <span class="obj-icon">🪴</span>
+        <span class="obj-label">Растение</span>
+      </div>
+      <div class="obj obj-6" id="obj6" data-action="minigame_speed" data-label="Аркада">
+        <span class="obj-hint">[E] Игра: Реакция</span>
+        <span class="obj-icon">🎮</span>
+        <span class="obj-label">Аркада: Реакция</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно мини-игр -->
+  <div class="modal-overlay" id="minigameOverlay">
+    <div class="minigame-panel" id="minigameMemory">
+      <button type="button" class="minigame-close" id="closeMinigame" aria-label="Закрыть">×</button>
+      <div class="minigame-banner" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22100%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%222%25%22 y=%2210%25%22 width=%2296%25%22 height=%2280%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%221%22 rx=%226%22/%3E%3C/svg%3E');"></div>
+      <div class="minigame-title">🎮 Память: найди пары профессий</div>
+      <div class="minigame-desc">Открывай карточки и находи пары эмодзи. Все пары — победа!</div>
+      <div class="memory-status" id="memoryStatus">Пар найдено: 0 / 4</div>
+      <div class="memory-grid" id="memoryGrid"></div>
+      <button type="button" class="memory-restart-btn" id="memoryRestart">Заново</button>
+    </div>
+    <div class="minigame-panel" id="minigameCatch" style="display: none;">
+      <button type="button" class="minigame-close" id="closeMinigame2" aria-label="Закрыть">×</button>
+      <div class="minigame-banner" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22100%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%222%25%22 y=%2210%25%22 width=%2296%25%22 height=%2280%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%221%22 rx=%226%22/%3E%3C/svg%3E');"></div>
+      <div class="minigame-title">🎯 Поймай профессии</div>
+      <div class="minigame-desc">Кликай по падающим эмодзи профессий. 30 секунд — набери больше очков!</div>
+      <div class="catch-time" id="catchTime">Время: 30 с</div>
+      <div class="catch-score" id="catchScore">Очки: 0</div>
+      <div class="catch-arena" id="catchArena"></div>
+      <button type="button" class="catch-start-btn" id="catchStart">Старт</button>
+    </div>
+    <div class="minigame-panel" id="minigameGuess" style="display: none;">
+      <button type="button" class="minigame-close" id="closeMinigame3" aria-label="Закрыть">×</button>
+      <div class="minigame-banner" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22100%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%222%25%22 y=%2210%25%22 width=%2296%25%22 height=%2280%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%221%22 rx=%226%22/%3E%3C/svg%3E');"></div>
+      <div class="minigame-title">📚 Угадай профессию</div>
+      <div class="minigame-desc">Читай описание и выбирай правильную профессию. 5 вопросов!</div>
+      <div class="guess-score" id="guessScore">Вопрос 1 из 5</div>
+      <div class="guess-question" id="guessQuestion"></div>
+      <div class="guess-options" id="guessOptions"></div>
+      <button type="button" class="memory-restart-btn" id="guessRestart" style="display: none;">Играть снова</button>
+    </div>
+    <div class="minigame-panel" id="minigameSpeed" style="display: none;">
+      <button type="button" class="minigame-close" id="closeMinigame4" aria-label="Закрыть">×</button>
+      <div class="minigame-banner" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22100%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%222%25%22 y=%2210%25%22 width=%2296%25%22 height=%2280%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%221%22 rx=%226%22/%3E%3C/svg%3E');"></div>
+      <div class="minigame-title">⚡ Скорость реакции</div>
+      <div class="minigame-desc">Запомни эмодзи в центре — затем кликни по тому же в одном из углов!</div>
+      <div class="speed-round" id="speedRound">Раунд: 0 / 10</div>
+      <div class="speed-arena" id="speedArena">
+        <div class="speed-corner" data-idx="0"></div>
+        <div class="speed-corner" data-idx="1"></div>
+        <div class="speed-corner" data-idx="2"></div>
+        <div class="speed-corner" data-idx="3"></div>
+        <div class="speed-center" id="speedCenter">?</div>
+      </div>
+      <button type="button" class="speed-start-btn" id="speedStart">Старт</button>
+    </div>
+  </div>
+
+  <div id="main-screen" class="page">
+    <header class="hero">
+      <div class="hero-gallery">
+        <img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22120%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%224%22 y=%224%22 width=%2292%25%22 height=%2292%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%222%22 rx=%228%22/%3E%3C/svg%3E" alt="Команда смеётся">
+        <img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22120%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%224%22 y=%224%22 width=%2292%25%22 height=%2292%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%222%22 rx=%228%22/%3E%3C/svg%3E" alt="Офис и кофе">
+        <img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22120%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%224%22 y=%224%22 width=%2292%25%22 height=%2292%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%222%22 rx=%228%22/%3E%3C/svg%3E" alt="Реакция на результат" title="Когда прошёл тест">
+      </div>
+      <h1 class="hero-title">Кто ты по профессии?</h1>
+      <p class="hero-sub">Ответь на 10 вопросов — узнай свой тип</p>
+    </header>
+
+    <div class="card">
+      <div id="quiz">
+        <div class="quiz-banner" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%2280%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%222%25%22 y=%225%25%22 width=%2296%25%22 height=%2290%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%221%22 rx=%226%22/%3E%3C/svg%3E'); background-size: cover; background-position: center;"></div>
+        <div class="progress-wrap">
+          <div class="progress-top">
+            <span class="progress-text">Прогресс</span>
+            <span class="progress-text"><span class="progress-num" id="progressNum">1</span> / 10</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 10%"></div>
+          </div>
+        </div>
+
+        <form id="form">
+          <div class="step active" data-step="0">
+            <div class="question-badge">Вопрос 1</div>
+            <h2>Что тебе больше нравится делать?</h2>
+            <p class="question-sub">Выбери один вариант</p>
+            <div class="options">
+              <label class="option"><input type="radio" name="q0" value="dev"><span class="option-emoji">💻</span><span class="option-text">Писать код, создавать программы и приложения</span></label>
+              <label class="option"><input type="radio" name="q0" value="design"><span class="option-emoji">🎨</span><span class="option-text">Рисовать макеты, подбирать цвета и шрифты</span></label>
+              <label class="option"><input type="radio" name="q0" value="analyst"><span class="option-emoji">📊</span><span class="option-text">Разбирать данные, строить графики и отчёты</span></label>
+              <label class="option"><input type="radio" name="q0" value="manager"><span class="option-emoji">📋</span><span class="option-text">Организовывать людей и процессы</span></label>
+              <label class="option"><input type="radio" name="q0" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Объяснять и учить других</span></label>
+              <label class="option"><input type="radio" name="q0" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">Заботиться о здоровье людей</span></label>
+              <label class="option"><input type="radio" name="q0" value="marketer"><span class="option-emoji">📢</span><span class="option-text">Продвигать продукт, привлекать аудиторию</span></label>
+              <label class="option"><input type="radio" name="q0" value="writer"><span class="option-emoji">✍️</span><span class="option-text">Писать тексты, статьи, сценарии</span></label>
+              <label class="option"><input type="radio" name="q0" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">Придумывать идеи и запускать свои проекты</span></label>
+              <label class="option"><input type="radio" name="q0" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">Конструировать, собирать, чинить системы</span></label>
+            </div>
+          </div>
+
+          <div class="step" data-step="1">
+            <div class="question-badge">Вопрос 2</div>
+            <h2>Как тебе комфортнее работать?</h2>
+            <p class="question-sub">Выбери один вариант</p>
+            <div class="options">
+              <label class="option"><input type="radio" name="q1" value="dev"><span class="option-emoji">💻</span><span class="option-text">В тишине за компьютером, без отвлечений</span></label>
+              <label class="option"><input type="radio" name="q1" value="design"><span class="option-emoji">🎨</span><span class="option-text">В творческой атмосфере, с музыкой и вдохновением</span></label>
+              <label class="option"><input type="radio" name="q1" value="analyst"><span class="option-emoji">📊</span><span class="option-text">За столом с таблицами и цифрами</span></label>
+              <label class="option"><input type="radio" name="q1" value="manager"><span class="option-emoji">📋</span><span class="option-text">На встречах, созвонах и переговорах</span></label>
+              <label class="option"><input type="radio" name="q1" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Перед аудиторией или один на один с учеником</span></label>
+              <label class="option"><input type="radio" name="q1" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">В прямом контакте с людьми, у постели пациента</span></label>
+              <label class="option"><input type="radio" name="q1" value="marketer"><span class="option-emoji">📢</span><span class="option-text">В движении: события, соцсети, креатив</span></label>
+              <label class="option"><input type="radio" name="q1" value="writer"><span class="option-emoji">✍️</span><span class="option-text">В одиночестве, с блокнотом или ноутбуком</span></label>
+              <label class="option"><input type="radio" name="q1" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">В разных местах: офис, кафе, переговоры</span></label>
+              <label class="option"><input type="radio" name="q1" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">На объекте, в цеху или за чертежами</span></label>
+            </div>
+          </div>
+
+          <div class="step" data-step="2">
+            <div class="question-badge">Вопрос 3</div>
+            <h2>Что для тебя важнее в работе?</h2>
+            <p class="question-sub">Выбери один вариант</p>
+            <div class="options">
+              <label class="option"><input type="radio" name="q2" value="dev"><span class="option-emoji">💻</span><span class="option-text">Логика, точность, чтобы всё работало без сбоев</span></label>
+              <label class="option"><input type="radio" name="q2" value="design"><span class="option-emoji">🎨</span><span class="option-text">Красота, стиль, чтобы было приятно глазу</span></label>
+              <label class="option"><input type="radio" name="q2" value="analyst"><span class="option-emoji">📊</span><span class="option-text">Цифры, факты, обоснованные выводы</span></label>
+              <label class="option"><input type="radio" name="q2" value="manager"><span class="option-emoji">📋</span><span class="option-text">Результат команды, сроки, достижение целей</span></label>
+              <label class="option"><input type="radio" name="q2" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Понимание других и рост учеников</span></label>
+              <label class="option"><input type="radio" name="q2" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">Здоровье и благополучие людей</span></label>
+              <label class="option"><input type="radio" name="q2" value="marketer"><span class="option-emoji">📢</span><span class="option-text">Внимание аудитории, охваты, вовлечённость</span></label>
+              <label class="option"><input type="radio" name="q2" value="writer"><span class="option-emoji">✍️</span><span class="option-text">Смысл, ясность мысли, влияние слов</span></label>
+              <label class="option"><input type="radio" name="q2" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">Рост дела, масштаб, новые возможности</span></label>
+              <label class="option"><input type="radio" name="q2" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">Надёжность, безопасность, как устроено внутри</span></label>
+            </div>
+          </div>
+
+          <div class="step" data-step="3">
+            <div class="question-badge">Вопрос 4</div>
+            <h2>Идеальный рабочий день — это когда ты...</h2>
+            <p class="question-sub">Выбери один вариант</p>
+            <div class="options">
+              <label class="option"><input type="radio" name="q3" value="dev"><span class="option-emoji">💻</span><span class="option-text">Пишешь код и наконец пофиксил баг</span></label>
+              <label class="option"><input type="radio" name="q3" value="design"><span class="option-emoji">🎨</span><span class="option-text">Доделал макет и все в восторге</span></label>
+              <label class="option"><input type="radio" name="q3" value="analyst"><span class="option-emoji">📊</span><span class="option-text">Нашёл в данных важный инсайт</span></label>
+              <label class="option"><input type="radio" name="q3" value="manager"><span class="option-emoji">📋</span><span class="option-text">Провёл планерку и всё по плану</span></label>
+              <label class="option"><input type="radio" name="q3" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Вёл урок и видишь, что поняли</span></label>
+              <label class="option"><input type="radio" name="q3" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">Помог пациентам и поставил диагноз</span></label>
+              <label class="option"><input type="radio" name="q3" value="marketer"><span class="option-emoji">📢</span><span class="option-text">Запустил кампанию и видишь отклик</span></label>
+              <label class="option"><input type="radio" name="q3" value="writer"><span class="option-emoji">✍️</span><span class="option-text">Написал текст, который заходит</span></label>
+              <label class="option"><input type="radio" name="q3" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">Закрыл сделку или запустил фичу</span></label>
+              <label class="option"><input type="radio" name="q3" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">Собрал систему и она заработала</span></label>
+            </div>
+          </div>
+
+          <div class="step" data-step="4">
+            <div class="question-badge">Вопрос 5</div>
+            <h2>Как ты обычно решаешь сложную задачу?</h2>
+            <p class="question-sub">Выбери один вариант</p>
+            <div class="options">
+              <label class="option"><input type="radio" name="q4" value="dev"><span class="option-emoji">💻</span><span class="option-text">Разбиваю на шаги и ищу решение в коде</span></label>
+              <label class="option"><input type="radio" name="q4" value="design"><span class="option-emoji">🎨</span><span class="option-text">Смотрю референсы, делаю скетчи, пробую варианты</span></label>
+              <label class="option"><input type="radio" name="q4" value="analyst"><span class="option-emoji">📊</span><span class="option-text">Собираю данные и ищу закономерности</span></label>
+              <label class="option"><input type="radio" name="q4" value="manager"><span class="option-emoji">📋</span><span class="option-text">Собираю людей и распределяю роли</span></label>
+              <label class="option"><input type="radio" name="q4" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Объясняю по шагам себе или другим</span></label>
+              <label class="option"><input type="radio" name="q4" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">Собираю симптомы и ищу причину</span></label>
+              <label class="option"><input type="radio" name="q4" value="marketer"><span class="option-emoji">📢</span><span class="option-text">Тестирую гипотезы на аудитории</span></label>
+              <label class="option"><input type="radio" name="q4" value="writer"><span class="option-emoji">✍️</span><span class="option-text">Структурирую мысли и пишу черновик</span></label>
+              <label class="option"><input type="radio" name="q4" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">Ищу того, кто уже решил, или пробую сам</span></label>
+              <label class="option"><input type="radio" name="q4" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">Разбираю по частям и проверяю каждую</span></label>
+            </div>
+          </div>
+
+          <div class="step" data-step="5">
+            <div class="question-badge">Вопрос 6</div>
+            <h2>Что тебя больше мотивирует?</h2>
+            <p class="question-sub">Выбери один вариант</p>
+            <div class="options">
+              <label class="option"><input type="radio" name="q5" value="dev"><span class="option-emoji">💻</span><span class="option-text">Сложная техническая задача «на грани возможного»</span></label>
+              <label class="option"><input type="radio" name="q5" value="design"><span class="option-emoji">🎨</span><span class="option-text">Когда результат нравится и тебе, и людям</span></label>
+              <label class="option"><input type="radio" name="q5" value="analyst"><span class="option-emoji">📊</span><span class="option-text">Когда цифры показывают правду и помогают решать</span></label>
+              <label class="option"><input type="radio" name="q5" value="manager"><span class="option-emoji">📋</span><span class="option-text">Когда команда достигает цели вместе</span></label>
+              <label class="option"><input type="radio" name="q5" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Когда кто-то благодаря тебе «дошёл» до понимания</span></label>
+              <label class="option"><input type="radio" name="q5" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">Когда пациенту стало лучше</span></label>
+              <label class="option"><input type="radio" name="q5" value="marketer"><span class="option-emoji">📢</span><span class="option-text">Когда кампания «выстрелила» и все говорят</span></label>
+              <label class="option"><input type="radio" name="q5" value="writer"><span class="option-emoji">✍️</span><span class="option-text">Когда твой текст меняет чьё-то мнение или решение</span></label>
+              <label class="option"><input type="radio" name="q5" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">Когда проект растёт и приносит пользу</span></label>
+              <label class="option"><input type="radio" name="q5" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">Когда механизм или система работают как задумано</span></label>
+            </div>
+          </div>
+
+          <div class="step" data-step="6">
+            <div class="question-badge">Вопрос 7</div>
+            <h2>Как ты относишься к рутине?</h2>
+            <p class="question-sub">Выбери один вариант</p>
+            <div class="options">
+              <label class="option"><input type="radio" name="q6" value="dev"><span class="option-emoji">💻</span><span class="option-text">Нормально, если это часть большой задачи</span></label>
+              <label class="option"><input type="radio" name="q6" value="design"><span class="option-emoji">🎨</span><span class="option-text">Скучно — люблю новое и эксперименты</span></label>
+              <label class="option"><input type="radio" name="q6" value="analyst"><span class="option-emoji">📊</span><span class="option-text">Рутина с данными бывает полезной</span></label>
+              <label class="option"><input type="radio" name="q6" value="manager"><span class="option-emoji">📋</span><span class="option-text">Рутина — часть процессов, настраиваю и оптимизирую</span></label>
+              <label class="option"><input type="radio" name="q6" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Повторение — часть обучения, это ок</span></label>
+              <label class="option"><input type="radio" name="q6" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">Есть протоколы — следую им, это важно</span></label>
+              <label class="option"><input type="radio" name="q6" value="marketer"><span class="option-emoji">📢</span><span class="option-text">Стараюсь разнообразить контент и каналы</span></label>
+              <label class="option"><input type="radio" name="q6" value="writer"><span class="option-emoji">✍️</span><span class="option-text">Ритуал написания помогает — делаю по плану</span></label>
+              <label class="option"><input type="radio" name="q6" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">Избегаю — люблю новые вызовы</span></label>
+              <label class="option"><input type="radio" name="q6" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">Регламенты и чек-листы — норма жизни</span></label>
+            </div>
+          </div>
+
+          <div class="step" data-step="7">
+            <div class="question-badge">Вопрос 8</div>
+            <h2>Кого из коллег ты бы позвал на свой проект?</h2>
+            <p class="question-sub">Выбери один вариант (кого тебе не хватает)</p>
+            <div class="options">
+              <label class="option"><input type="radio" name="q7" value="dev"><span class="option-emoji">💻</span><span class="option-text">Того, кто быстро сделает работающий прототип</span></label>
+              <label class="option"><input type="radio" name="q7" value="design"><span class="option-emoji">🎨</span><span class="option-text">Того, кто сделает всё красиво и понятно</span></label>
+              <label class="option"><input type="radio" name="q7" value="analyst"><span class="option-emoji">📊</span><span class="option-text">Того, кто проверит гипотезы цифрами</span></label>
+              <label class="option"><input type="radio" name="q7" value="manager"><span class="option-emoji">📋</span><span class="option-text">Того, кто соберёт команду и доведёт до дедлайна</span></label>
+              <label class="option"><input type="radio" name="q7" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Того, кто объяснит идею всем понятно</span></label>
+              <label class="option"><input type="radio" name="q7" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">Того, кто думает о людях и последствиях</span></label>
+              <label class="option"><input type="radio" name="q7" value="marketer"><span class="option-emoji">📢</span><span class="option-text">Того, кто приведёт аудиторию</span></label>
+              <label class="option"><input type="radio" name="q7" value="writer"><span class="option-emoji">✍️</span><span class="option-text">Того, кто сформулирует идеи и тексты</span></label>
+              <label class="option"><input type="radio" name="q7" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">Того, кто не боится рисковать и вести за собой</span></label>
+              <label class="option"><input type="radio" name="q7" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">Того, кто разберётся в «железе» и системах</span></label>
+            </div>
+          </div>
+
+          <div class="step" data-step="8">
+            <div class="question-badge">Вопрос 9</div>
+            <h2>Что ты чаще делаешь в свободное время?</h2>
+            <p class="question-sub">Выбери один вариант</p>
+            <div class="options">
+              <label class="option"><input type="radio" name="q8" value="dev"><span class="option-emoji">💻</span><span class="option-text">Кодишь пет-проекты, смотришь туториалы по IT</span></label>
+              <label class="option"><input type="radio" name="q8" value="design"><span class="option-emoji">🎨</span><span class="option-text">Рисуешь, фотографируешь, смотришь дизайн</span></label>
+              <label class="option"><input type="radio" name="q8" value="analyst"><span class="option-emoji">📊</span><span class="option-text">Читаешь отчёты, копаешься в таблицах или дашбордах</span></label>
+              <label class="option"><input type="radio" name="q8" value="manager"><span class="option-emoji">📋</span><span class="option-text">Планируешь, списки, организуешь что-то</span></label>
+              <label class="option"><input type="radio" name="q8" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Читаешь, смотришь курсы, объясняешь кому-то</span></label>
+              <label class="option"><input type="radio" name="q8" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">Читаешь про здоровье, помогаешь близким с советами</span></label>
+              <label class="option"><input type="radio" name="q8" value="marketer"><span class="option-emoji">📢</span><span class="option-text">Ведёшь соцсети, смотришь рекламу и тренды</span></label>
+              <label class="option"><input type="radio" name="q8" value="writer"><span class="option-emoji">✍️</span><span class="option-text">Пишешь для себя, ведёшь блог или дневник</span></label>
+              <label class="option"><input type="radio" name="q8" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">Думаешь о своих проектах, стартапах, идеях</span></label>
+              <label class="option"><input type="radio" name="q8" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">Копаешься в технике, собираешь, чинишь</span></label>
+            </div>
+          </div>
+
+          <div class="step" data-step="9">
+            <div class="question-badge">Вопрос 10</div>
+            <h2>Какая фраза про работу тебе ближе?</h2>
+            <p class="question-sub">Выбери один вариант</p>
+            <div class="options">
+              <label class="option"><input type="radio" name="q9" value="dev"><span class="option-emoji">💻</span><span class="option-text">«Сначала сделай, потом оптимизируй»</span></label>
+              <label class="option"><input type="radio" name="q9" value="design"><span class="option-emoji">🎨</span><span class="option-text">«Детали создают целое»</span></label>
+              <label class="option"><input type="radio" name="q9" value="analyst"><span class="option-emoji">📊</span><span class="option-text">«В данных есть ответ»</span></label>
+              <label class="option"><input type="radio" name="q9" value="manager"><span class="option-emoji">📋</span><span class="option-text">«Команда — это когда мы вместе к цели»</span></label>
+              <label class="option"><input type="radio" name="q9" value="teacher"><span class="option-emoji">📚</span><span class="option-text">«Понял сам — помоги понять другому»</span></label>
+              <label class="option"><input type="radio" name="q9" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">«Сначала не навреди»</span></label>
+              <label class="option"><input type="radio" name="q9" value="marketer"><span class="option-emoji">📢</span><span class="option-text">«Главное — чтобы узнали и попробовали»</span></label>
+              <label class="option"><input type="radio" name="q9" value="writer"><span class="option-emoji">✍️</span><span class="option-text">«Слово может изменить решение»</span></label>
+              <label class="option"><input type="radio" name="q9" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">«Если не я, то кто?»</span></label>
+              <label class="option"><input type="radio" name="q9" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">«Надёжно и по инструкции»</span></label>
+            </div>
+          </div>
+
+          <div class="nav-buttons">
+            <button type="button" class="btn-back" id="backBtn" style="display: none;">← Назад</button>
+            <button type="button" id="nextBtn">Далее →</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="result" class="result">
+        <div class="result-image-wrap">
+          <img class="result-image" id="resultImage" src="" alt="">
+        </div>
+        <div class="result-badge">Ваш результат</div>
+        <h2 class="result-title">Ты — <span id="resultTitle"></span></h2>
+        <p class="result-desc" id="resultDesc"></p>
+        <div class="result-chart" id="resultChart">
+          <div class="result-chart-title">📊 Баллы по профессиям</div>
+          <div id="chartBars"></div>
+        </div>
+        <div class="result-stats" id="resultStats"></div>
+        <div class="result-gallery" id="resultGallery"></div>
+        <button type="button" class="again" id="againBtn">🔄 Пройти тест снова</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/minigames.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/quiz.js"></script>
+</body>
+</html>
