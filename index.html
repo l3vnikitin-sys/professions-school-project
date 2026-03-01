@@ -3,345 +3,290 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Кто ты по профессии? — Тест</title>
+  <title>Топ профессий 2026 — актуальные специальности и зарплаты</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    .top-page { max-width: 720px; margin: 0 auto; padding: 1.5rem; }
+    .top-back { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--accent-light); text-decoration: none; font-weight: 600; margin-bottom: 1.5rem; transition: opacity 0.2s, transform 0.2s; }
+    .top-back:hover { opacity: 0.9; transform: translateX(-4px); }
+    .top-hero {
+      position: relative; border-radius: var(--radius); overflow: hidden; margin-bottom: 2rem;
+      min-height: 200px; display: flex; align-items: flex-end; padding: 2rem;
+      background: linear-gradient(135deg, #1a1a24 0%, #2d2d35 50%, rgba(124,58,237,0.25) 100%);
+      background-size: cover; background-position: center;
+    }
+    .top-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(12,12,15,0.95) 0%, transparent 50%); pointer-events: none; }
+    .top-hero-content { position: relative; z-index: 1; }
+    .top-badge { display: inline-block; background: rgba(124, 58, 237, 0.4); color: var(--accent-light); font-size: 0.75rem; font-weight: 600; padding: 0.35rem 0.75rem; border-radius: 999px; margin-bottom: 0.75rem; }
+    .top-page .hero-title { font-size: 1.9rem; margin-bottom: 0.4rem; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
+    .top-page .hero-sub { font-size: 0.95rem; opacity: 0.95; }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .top-list { display: flex; flex-direction: column; gap: 1.1rem; }
+    .top-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0;
+      display: grid;
+      grid-template-columns: 140px 1fr auto;
+      align-items: stretch;
+      gap: 0;
+      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+      animation: cardIn 0.5s ease-out backwards;
+      overflow: hidden;
+    }
+    .top-card:nth-child(1){ animation-delay: 0.05s; } .top-card:nth-child(2){ animation-delay: 0.1s; } .top-card:nth-child(3){ animation-delay: 0.15s; } .top-card:nth-child(4){ animation-delay: 0.2s; } .top-card:nth-child(5){ animation-delay: 0.25s; } .top-card:nth-child(6){ animation-delay: 0.3s; } .top-card:nth-child(7){ animation-delay: 0.35s; } .top-card:nth-child(8){ animation-delay: 0.4s; } .top-card:nth-child(9){ animation-delay: 0.45s; } .top-card:nth-child(10){ animation-delay: 0.5s; } .top-card:nth-child(11){ animation-delay: 0.55s; } .top-card:nth-child(12){ animation-delay: 0.6s; } .top-card:nth-child(13){ animation-delay: 0.65s; }
+    .top-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 12px 40px -10px var(--accent-glow); }
+    .top-card-img {
+      width: 140px; height: 110px; flex-shrink: 0; background: linear-gradient(135deg, var(--accent) 0%, #2d2d35 100%);
+      background-size: cover; background-position: center;
+      overflow: hidden;
+    }
+    .top-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s; }
+    .top-card-img .card-svg { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s; }
+    .top-card:hover .top-card-img img,
+    .top-card:hover .top-card-img .card-svg { transform: scale(1.08); }
+    .top-card-inner { padding: 1.25rem 1.5rem; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+    .top-card-title { font-weight: 700; font-size: 1.08rem; color: var(--text); margin-bottom: 0.3rem; }
+    .top-card-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.45; }
+    .top-card-salary-wrap { padding: 1.25rem 1.5rem; display: flex; align-items: center; flex-shrink: 0; }
+    .top-card-salary { font-weight: 700; font-size: 1.1rem; color: var(--success); white-space: nowrap; text-align: right; }
+    .top-card-salary span { font-weight: 500; font-size: 0.75rem; color: var(--text-muted); }
+    .top-footer { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-size: 0.875rem; color: var(--text-muted); text-align: center; }
+    .top-card { cursor: pointer; }
+    .top-card:active { transform: translateY(-2px); }
+    /* Модальное окно профессии */
+    .prof-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 1rem; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; overflow-y: auto; }
+    .prof-modal-overlay.is-open { opacity: 1; visibility: visible; }
+    .prof-modal { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); max-width: 560px; width: 100%; max-height: calc(100vh - 2rem); overflow: hidden; display: flex; flex-direction: column; transform: scale(0.95); transition: transform 0.25s; }
+    .prof-modal-overlay.is-open .prof-modal { transform: scale(1); }
+    .prof-modal-header { position: relative; height: 180px; flex-shrink: 0; overflow: hidden; background: linear-gradient(135deg, var(--accent) 0%, #2d2d35 100%); background-size: cover; background-position: center; }
+    .prof-modal-header::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--card) 0%, transparent 60%); }
+    .prof-modal-close { position: absolute; top: 0.75rem; right: 0.75rem; width: 40px; height: 40px; border: none; background: rgba(0,0,0,0.5); color: #fff; font-size: 1.5rem; border-radius: var(--radius-sm); cursor: pointer; z-index: 2; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+    .prof-modal-close:hover { background: var(--accent); }
+    .prof-modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
+    .prof-modal-title { font-size: 1.35rem; font-weight: 800; color: var(--text); margin-bottom: 0.5rem; }
+    .prof-modal-salary { font-size: 1.1rem; font-weight: 700; color: var(--success); margin-bottom: 1rem; }
+    .prof-modal-desc { font-size: 0.95rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem; }
+    .prof-modal-h2 { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+    .prof-modal-h2::before { content: ''; width: 4px; height: 1.2em; background: var(--accent); border-radius: 2px; }
+    .prof-modal-steps { list-style: none; }
+    .prof-modal-steps li { position: relative; padding-left: 1.5rem; margin-bottom: 0.65rem; font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
+    .prof-modal-steps li::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 6px; height: 6px; background: var(--accent-light); border-radius: 50%; }
+    @media (max-width: 640px) {
+      .top-card { grid-template-columns: 100px 1fr; grid-template-rows: auto auto; }
+      .top-card-img { width: 100px; height: 90px; }
+      .top-card-salary-wrap { grid-column: 1 / -1; padding-top: 0; padding-left: 1.25rem; }
+      .top-card-salary { text-align: left; }
+    }
+  </style>
 </head>
 <body>
-  <!-- Экран с персонажем и миром -->
-  <div id="game-screen">
-    <div class="game-hud">
-      <span>Подойди к предмету и нажми <kbd>E</kbd></span>
-      <span class="game-hud-keys"><kbd>W A S D</kbd> или <kbd>↑ ← ↓ →</kbd> — движение</span>
-    </div>
-    <div class="world" id="world">
-      <div class="world-bg-img" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22900%22 height=%22420%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%2210%25%22 y=%2210%25%22 width=%2280%25%22 height=%2280%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%222%22 rx=%228%22/%3E%3C/svg%3E');"></div>
-      <div class="world-floor"></div>
-      <div class="world-deco world-deco-1" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22120%22%3E%3Crect fill=%22%232d2d35%22 width=%22100%25%22 height=%22100%25%22 rx=%224%22/%3E%3C/svg%3E');"></div>
-      <div class="world-deco world-deco-2" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22120%22%3E%3Crect fill=%22%232d2d35%22 width=%22100%25%22 height=%22100%25%22 rx=%224%22/%3E%3C/svg%3E');"></div>
-      <div class="world-deco world-deco-3" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22100%22%3E%3Crect fill=%22%232d2d35%22 width=%22100%25%22 height=%22100%25%22 rx=%224%22/%3E%3C/svg%3E');"></div>
-      <div class="world-deco world-deco-4" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22110%22%3E%3Crect fill=%22%232d2d35%22 width=%22100%25%22 height=%22100%25%22 rx=%224%22/%3E%3C/svg%3E');"></div>
-      <div class="world-deco world-deco-5" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22110%22%3E%3Crect fill=%22%232d2d35%22 width=%22100%25%22 height=%22100%25%22 rx=%224%22/%3E%3C/svg%3E');"></div>
-      <div class="character-shadow" id="characterShadow"></div>
-      <div class="character" id="character">
-        <span class="interact-bubble" id="interactBubble">👆</span>
-        <div class="character-inner"><span class="char-emoji">🧑</span></div>
+  <div class="top-page">
+    <header class="top-hero">
+      <div class="top-hero-content">
+        <span class="top-badge">2026</span>
+        <h1 class="hero-title">Топ профессий 2026</h1>
+        <p class="hero-sub">Самые востребованные и перспективные специальности и средние зарплаты в России</p>
       </div>
-      <div class="obj obj-1" id="obj1" data-action="start_quiz" data-label="Тест профессий">
-        <span class="obj-hint">[E] Начать тест</span>
-        <span class="obj-icon">📋</span>
-        <span class="obj-label">Тест профессий</span>
-      </div>
-      <div class="obj obj-2" id="obj2" data-action="minigame_guess" data-label="Книжная полка">
-        <span class="obj-hint">[E] Игра: Угадай профессию</span>
-        <span class="obj-icon">📚</span>
-        <span class="obj-label">Угадай профессию</span>
-      </div>
-      <div class="obj obj-3" id="obj3" data-action="minigame_memory" data-label="Компьютер">
-        <span class="obj-hint">[E] Игра: Память</span>
-        <span class="obj-icon">💻</span>
-        <span class="obj-label">Мини-игра: Память</span>
-      </div>
-      <div class="obj obj-4" id="obj4" data-action="minigame_catch" data-label="Доска">
-        <span class="obj-hint">[E] Игра: Поймай профессии</span>
-        <span class="obj-icon">📌</span>
-        <span class="obj-label">Мини-игра: Поймай</span>
-      </div>
-      <div class="obj obj-5" id="obj5" data-action="hint" data-label="Растение">
-        <span class="obj-hint">[E] Полить</span>
-        <span class="obj-icon">🪴</span>
-        <span class="obj-label">Растение</span>
-      </div>
-      <div class="obj obj-6" id="obj6" data-action="minigame_speed" data-label="Аркада">
-        <span class="obj-hint">[E] Игра: Реакция</span>
-        <span class="obj-icon">🎮</span>
-        <span class="obj-label">Аркада: Реакция</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Модальное окно мини-игр -->
-  <div class="modal-overlay" id="minigameOverlay">
-    <div class="minigame-panel" id="minigameMemory">
-      <button type="button" class="minigame-close" id="closeMinigame" aria-label="Закрыть">×</button>
-      <div class="minigame-banner" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22100%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%222%25%22 y=%2210%25%22 width=%2296%25%22 height=%2280%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%221%22 rx=%226%22/%3E%3C/svg%3E');"></div>
-      <div class="minigame-title">🎮 Память: найди пары профессий</div>
-      <div class="minigame-desc">Открывай карточки и находи пары эмодзи. Все пары — победа!</div>
-      <div class="memory-status" id="memoryStatus">Пар найдено: 0 / 4</div>
-      <div class="memory-grid" id="memoryGrid"></div>
-      <button type="button" class="memory-restart-btn" id="memoryRestart">Заново</button>
-    </div>
-    <div class="minigame-panel" id="minigameCatch" style="display: none;">
-      <button type="button" class="minigame-close" id="closeMinigame2" aria-label="Закрыть">×</button>
-      <div class="minigame-banner" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22100%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%222%25%22 y=%2210%25%22 width=%2296%25%22 height=%2280%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%221%22 rx=%226%22/%3E%3C/svg%3E');"></div>
-      <div class="minigame-title">🎯 Поймай профессии</div>
-      <div class="minigame-desc">Кликай по падающим эмодзи профессий. 30 секунд — набери больше очков!</div>
-      <div class="catch-time" id="catchTime">Время: 30 с</div>
-      <div class="catch-score" id="catchScore">Очки: 0</div>
-      <div class="catch-arena" id="catchArena"></div>
-      <button type="button" class="catch-start-btn" id="catchStart">Старт</button>
-    </div>
-    <div class="minigame-panel" id="minigameGuess" style="display: none;">
-      <button type="button" class="minigame-close" id="closeMinigame3" aria-label="Закрыть">×</button>
-      <div class="minigame-banner" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22100%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%222%25%22 y=%2210%25%22 width=%2296%25%22 height=%2280%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%221%22 rx=%226%22/%3E%3C/svg%3E');"></div>
-      <div class="minigame-title">📚 Угадай профессию</div>
-      <div class="minigame-desc">Читай описание и выбирай правильную профессию. 5 вопросов!</div>
-      <div class="guess-score" id="guessScore">Вопрос 1 из 5</div>
-      <div class="guess-question" id="guessQuestion"></div>
-      <div class="guess-options" id="guessOptions"></div>
-      <button type="button" class="memory-restart-btn" id="guessRestart" style="display: none;">Играть снова</button>
-    </div>
-    <div class="minigame-panel" id="minigameSpeed" style="display: none;">
-      <button type="button" class="minigame-close" id="closeMinigame4" aria-label="Закрыть">×</button>
-      <div class="minigame-banner" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22100%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%222%25%22 y=%2210%25%22 width=%2296%25%22 height=%2280%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%221%22 rx=%226%22/%3E%3C/svg%3E');"></div>
-      <div class="minigame-title">⚡ Скорость реакции</div>
-      <div class="minigame-desc">Запомни эмодзи в центре — затем кликни по тому же в одном из углов!</div>
-      <div class="speed-round" id="speedRound">Раунд: 0 / 10</div>
-      <div class="speed-arena" id="speedArena">
-        <div class="speed-corner" data-idx="0"></div>
-        <div class="speed-corner" data-idx="1"></div>
-        <div class="speed-corner" data-idx="2"></div>
-        <div class="speed-corner" data-idx="3"></div>
-        <div class="speed-center" id="speedCenter">?</div>
-      </div>
-      <button type="button" class="speed-start-btn" id="speedStart">Старт</button>
-    </div>
-  </div>
-
-  <div id="main-screen" class="page">
-    <header class="hero">
-      <div class="hero-gallery">
-        <img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22120%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%224%22 y=%224%22 width=%2292%25%22 height=%2292%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%222%22 rx=%228%22/%3E%3C/svg%3E" alt="Команда смеётся">
-        <img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22120%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%224%22 y=%224%22 width=%2292%25%22 height=%2292%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%222%22 rx=%228%22/%3E%3C/svg%3E" alt="Офис и кофе">
-        <img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22120%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%224%22 y=%224%22 width=%2292%25%22 height=%2292%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%222%22 rx=%228%22/%3E%3C/svg%3E" alt="Реакция на результат" title="Когда прошёл тест">
-      </div>
-      <h1 class="hero-title">Кто ты по профессии?</h1>
-      <p class="hero-sub">Ответь на 10 вопросов — узнай свой тип</p>
     </header>
 
-    <div class="card">
-      <div id="quiz">
-        <div class="quiz-banner" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%2280%22%3E%3Crect fill=%22%231a1a24%22 width=%22100%25%22 height=%22100%25%22/%3E%3Crect x=%222%25%22 y=%225%25%22 width=%2296%25%22 height=%2290%25%22 fill=%22none%22 stroke=%22%237c3aed%22 stroke-width=%221%22 rx=%226%22/%3E%3C/svg%3E'); background-size: cover; background-position: center;"></div>
-        <div class="progress-wrap">
-          <div class="progress-top">
-            <span class="progress-text">Прогресс</span>
-            <span class="progress-text"><span class="progress-num" id="progressNum">1</span> / 10</span>
-          </div>
-          <div class="progress-bar">
-            <div class="progress-fill" id="progressFill" style="width: 10%"></div>
-          </div>
+    <div class="top-list">
+      <article class="top-card">
+        <div class="top-card-img">
+          <img src="img/3iStock-1194430786.jpg" alt="ИИ и машинное обучение" loading="lazy">
         </div>
+        <div class="top-card-inner">
+          <h2 class="top-card-title">Специалист по ИИ и машинному обучению</h2>
+          <p class="top-card-desc">Разработка моделей, NLP, компьютерное зрение. Один из самых быстрорастущих сегментов.</p>
+        </div>
+        <div class="top-card-salary-wrap"><div class="top-card-salary">150 000 – 520 000 ₽<span> / мес</span></div></div>
+      </article>
 
-        <form id="form">
-          <div class="step active" data-step="0">
-            <div class="question-badge">Вопрос 1</div>
-            <h2>Что тебе больше нравится делать?</h2>
-            <p class="question-sub">Выбери один вариант</p>
-            <div class="options">
-              <label class="option"><input type="radio" name="q0" value="dev"><span class="option-emoji">💻</span><span class="option-text">Писать код, создавать программы и приложения</span></label>
-              <label class="option"><input type="radio" name="q0" value="design"><span class="option-emoji">🎨</span><span class="option-text">Рисовать макеты, подбирать цвета и шрифты</span></label>
-              <label class="option"><input type="radio" name="q0" value="analyst"><span class="option-emoji">📊</span><span class="option-text">Разбирать данные, строить графики и отчёты</span></label>
-              <label class="option"><input type="radio" name="q0" value="manager"><span class="option-emoji">📋</span><span class="option-text">Организовывать людей и процессы</span></label>
-              <label class="option"><input type="radio" name="q0" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Объяснять и учить других</span></label>
-              <label class="option"><input type="radio" name="q0" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">Заботиться о здоровье людей</span></label>
-              <label class="option"><input type="radio" name="q0" value="marketer"><span class="option-emoji">📢</span><span class="option-text">Продвигать продукт, привлекать аудиторию</span></label>
-              <label class="option"><input type="radio" name="q0" value="writer"><span class="option-emoji">✍️</span><span class="option-text">Писать тексты, статьи, сценарии</span></label>
-              <label class="option"><input type="radio" name="q0" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">Придумывать идеи и запускать свои проекты</span></label>
-              <label class="option"><input type="radio" name="q0" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">Конструировать, собирать, чинить системы</span></label>
-            </div>
-          </div>
+      <article class="top-card">
+        <div class="top-card-img" style="background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 280 220%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%22280%22 y2=%22220%22%3E%3Cstop offset=%220%22 stop-color=%22%237c3aed%22/%3E%3Cstop offset=%221%22 stop-color=%22%232d2d35%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22280%22 height=%22220%22 fill=%22url(%23a)%22/%3E%3Cpath d=%22M140 60 L180 80 L180 140 Q140 160 100 140 L100 80 Z%22 fill=%22rgba(255,255,255,0.2)%22/%3E%3Crect x=%22125%22 y=%2295%22 width=%2230%22 height=%2240%22 rx=%224%22 fill=%22%232d2d35%22/%3E%3C/svg%3E')" role="img" aria-label="Кибербезопасность"></div>
+        <div class="top-card-inner">
+          <h2 class="top-card-title">Эксперт по кибербезопасности</h2>
+          <p class="top-card-desc">Защита данных, пентесты, SOC. Спрос растёт с каждым годом.</p>
+        </div>
+        <div class="top-card-salary-wrap"><div class="top-card-salary">120 000 – 440 000 ₽<span> / мес</span></div></div>
+      </article>
 
-          <div class="step" data-step="1">
-            <div class="question-badge">Вопрос 2</div>
-            <h2>Как тебе комфортнее работать?</h2>
-            <p class="question-sub">Выбери один вариант</p>
-            <div class="options">
-              <label class="option"><input type="radio" name="q1" value="dev"><span class="option-emoji">💻</span><span class="option-text">В тишине за компьютером, без отвлечений</span></label>
-              <label class="option"><input type="radio" name="q1" value="design"><span class="option-emoji">🎨</span><span class="option-text">В творческой атмосфере, с музыкой и вдохновением</span></label>
-              <label class="option"><input type="radio" name="q1" value="analyst"><span class="option-emoji">📊</span><span class="option-text">За столом с таблицами и цифрами</span></label>
-              <label class="option"><input type="radio" name="q1" value="manager"><span class="option-emoji">📋</span><span class="option-text">На встречах, созвонах и переговорах</span></label>
-              <label class="option"><input type="radio" name="q1" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Перед аудиторией или один на один с учеником</span></label>
-              <label class="option"><input type="radio" name="q1" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">В прямом контакте с людьми, у постели пациента</span></label>
-              <label class="option"><input type="radio" name="q1" value="marketer"><span class="option-emoji">📢</span><span class="option-text">В движении: события, соцсети, креатив</span></label>
-              <label class="option"><input type="radio" name="q1" value="writer"><span class="option-emoji">✍️</span><span class="option-text">В одиночестве, с блокнотом или ноутбуком</span></label>
-              <label class="option"><input type="radio" name="q1" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">В разных местах: офис, кафе, переговоры</span></label>
-              <label class="option"><input type="radio" name="q1" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">На объекте, в цеху или за чертежами</span></label>
-            </div>
-          </div>
+      <article class="top-card">
+        <div class="top-card-img" style="background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 280 220%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%22280%22 y2=%22220%22%3E%3Cstop offset=%220%22 stop-color=%22%237c3aed%22/%3E%3Cstop offset=%221%22 stop-color=%22%232d2d35%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22280%22 height=%22220%22 fill=%22url(%23a)%22/%3E%3Crect x=%2270%22 y=%2290%22 width=%2240%22 height=%2260%22 rx=%224%22 fill=%22rgba(255,255,255,0.15)%22/%3E%3Crect x=%22170%22 y=%2270%22 width=%2240%22 height=%2280%22 rx=%224%22 fill=%22rgba(255,255,255,0.1)%22/%3E%3C/svg%3E')" role="img" aria-label="Разработка ПО"></div>
+        <div class="top-card-inner">
+          <h2 class="top-card-title">Разработчик ПО (Python, Go, JS)</h2>
+          <p class="top-card-desc">Backend, frontend, fullstack. Основа цифровой экономики.</p>
+        </div>
+        <div class="top-card-salary-wrap"><div class="top-card-salary">115 000 – 370 000 ₽<span> / мес</span></div></div>
+      </article>
 
-          <div class="step" data-step="2">
-            <div class="question-badge">Вопрос 3</div>
-            <h2>Что для тебя важнее в работе?</h2>
-            <p class="question-sub">Выбери один вариант</p>
-            <div class="options">
-              <label class="option"><input type="radio" name="q2" value="dev"><span class="option-emoji">💻</span><span class="option-text">Логика, точность, чтобы всё работало без сбоев</span></label>
-              <label class="option"><input type="radio" name="q2" value="design"><span class="option-emoji">🎨</span><span class="option-text">Красота, стиль, чтобы было приятно глазу</span></label>
-              <label class="option"><input type="radio" name="q2" value="analyst"><span class="option-emoji">📊</span><span class="option-text">Цифры, факты, обоснованные выводы</span></label>
-              <label class="option"><input type="radio" name="q2" value="manager"><span class="option-emoji">📋</span><span class="option-text">Результат команды, сроки, достижение целей</span></label>
-              <label class="option"><input type="radio" name="q2" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Понимание других и рост учеников</span></label>
-              <label class="option"><input type="radio" name="q2" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">Здоровье и благополучие людей</span></label>
-              <label class="option"><input type="radio" name="q2" value="marketer"><span class="option-emoji">📢</span><span class="option-text">Внимание аудитории, охваты, вовлечённость</span></label>
-              <label class="option"><input type="radio" name="q2" value="writer"><span class="option-emoji">✍️</span><span class="option-text">Смысл, ясность мысли, влияние слов</span></label>
-              <label class="option"><input type="radio" name="q2" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">Рост дела, масштаб, новые возможности</span></label>
-              <label class="option"><input type="radio" name="q2" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">Надёжность, безопасность, как устроено внутри</span></label>
-            </div>
-          </div>
+      <article class="top-card">
+        <div class="top-card-img" style="background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 280 220%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%22280%22 y2=%22220%22%3E%3Cstop offset=%220%22 stop-color=%22%237c3aed%22/%3E%3Cstop offset=%221%22 stop-color=%22%232d2d35%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22280%22 height=%22220%22 fill=%22url(%23a)%22/%3E%3Crect x=%2260%22 y=%22120%22 width=%2235%22 height=%2250%22 rx=%223%22 fill=%22rgba(255,255,255,0.2)%22/%3E%3Crect x=%22110%22 y=%22100%22 width=%2235%22 height=%2270%22 rx=%223%22 fill=%22rgba(255,255,255,0.15)%22/%3E%3Crect x=%22160%22 y=%2280%22 width=%2235%22 height=%2290%22 rx=%223%22 fill=%22rgba(255,255,255,0.18)%22/%3E%3Crect x=%22210%22 y=%22110%22 width=%2235%22 height=%2260%22 rx=%223%22 fill=%22rgba(255,255,255,0.12)%22/%3E%3C/svg%3E')" role="img" aria-label="Аналитика данных"></div>
+        <div class="top-card-inner">
+          <h2 class="top-card-title">Data Scientist / Аналитик данных</h2>
+          <p class="top-card-desc">Большие данные, ML-пайплайны, дашборды и отчёты для решений.</p>
+        </div>
+        <div class="top-card-salary-wrap"><div class="top-card-salary">100 000 – 280 000 ₽<span> / мес</span></div></div>
+      </article>
 
-          <div class="step" data-step="3">
-            <div class="question-badge">Вопрос 4</div>
-            <h2>Идеальный рабочий день — это когда ты...</h2>
-            <p class="question-sub">Выбери один вариант</p>
-            <div class="options">
-              <label class="option"><input type="radio" name="q3" value="dev"><span class="option-emoji">💻</span><span class="option-text">Пишешь код и наконец пофиксил баг</span></label>
-              <label class="option"><input type="radio" name="q3" value="design"><span class="option-emoji">🎨</span><span class="option-text">Доделал макет и все в восторге</span></label>
-              <label class="option"><input type="radio" name="q3" value="analyst"><span class="option-emoji">📊</span><span class="option-text">Нашёл в данных важный инсайт</span></label>
-              <label class="option"><input type="radio" name="q3" value="manager"><span class="option-emoji">📋</span><span class="option-text">Провёл планерку и всё по плану</span></label>
-              <label class="option"><input type="radio" name="q3" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Вёл урок и видишь, что поняли</span></label>
-              <label class="option"><input type="radio" name="q3" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">Помог пациентам и поставил диагноз</span></label>
-              <label class="option"><input type="radio" name="q3" value="marketer"><span class="option-emoji">📢</span><span class="option-text">Запустил кампанию и видишь отклик</span></label>
-              <label class="option"><input type="radio" name="q3" value="writer"><span class="option-emoji">✍️</span><span class="option-text">Написал текст, который заходит</span></label>
-              <label class="option"><input type="radio" name="q3" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">Закрыл сделку или запустил фичу</span></label>
-              <label class="option"><input type="radio" name="q3" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">Собрал систему и она заработала</span></label>
-            </div>
-          </div>
+      <article class="top-card">
+        <div class="top-card-img" style="background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 280 220%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%22280%22 y2=%22220%22%3E%3Cstop offset=%220%22 stop-color=%22%237c3aed%22/%3E%3Cstop offset=%221%22 stop-color=%22%232d2d35%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22280%22 height=%22220%22 fill=%22url(%23a)%22/%3E%3Cellipse cx=%22140%22 cy=%22100%22 rx=%2270%22 ry=%2230%22 fill=%22rgba(255,255,255,0.12)%22/%3E%3Ccircle cx=%22140%22 cy=%22150%22 r=%2225%22 fill=%22rgba(255,255,255,0.1)%22/%3E%3C/svg%3E')" role="img" aria-label="DevOps и облака"></div>
+        <div class="top-card-inner">
+          <h2 class="top-card-title">DevOps / SRE-инженер</h2>
+          <p class="top-card-desc">CI/CD, облака, мониторинг, надёжность сервисов.</p>
+        </div>
+        <div class="top-card-salary-wrap"><div class="top-card-salary">130 000 – 350 000 ₽<span> / мес</span></div></div>
+      </article>
 
-          <div class="step" data-step="4">
-            <div class="question-badge">Вопрос 5</div>
-            <h2>Как ты обычно решаешь сложную задачу?</h2>
-            <p class="question-sub">Выбери один вариант</p>
-            <div class="options">
-              <label class="option"><input type="radio" name="q4" value="dev"><span class="option-emoji">💻</span><span class="option-text">Разбиваю на шаги и ищу решение в коде</span></label>
-              <label class="option"><input type="radio" name="q4" value="design"><span class="option-emoji">🎨</span><span class="option-text">Смотрю референсы, делаю скетчи, пробую варианты</span></label>
-              <label class="option"><input type="radio" name="q4" value="analyst"><span class="option-emoji">📊</span><span class="option-text">Собираю данные и ищу закономерности</span></label>
-              <label class="option"><input type="radio" name="q4" value="manager"><span class="option-emoji">📋</span><span class="option-text">Собираю людей и распределяю роли</span></label>
-              <label class="option"><input type="radio" name="q4" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Объясняю по шагам себе или другим</span></label>
-              <label class="option"><input type="radio" name="q4" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">Собираю симптомы и ищу причину</span></label>
-              <label class="option"><input type="radio" name="q4" value="marketer"><span class="option-emoji">📢</span><span class="option-text">Тестирую гипотезы на аудитории</span></label>
-              <label class="option"><input type="radio" name="q4" value="writer"><span class="option-emoji">✍️</span><span class="option-text">Структурирую мысли и пишу черновик</span></label>
-              <label class="option"><input type="radio" name="q4" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">Ищу того, кто уже решил, или пробую сам</span></label>
-              <label class="option"><input type="radio" name="q4" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">Разбираю по частям и проверяю каждую</span></label>
-            </div>
-          </div>
+      <article class="top-card">
+        <div class="top-card-img" style="background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 280 220%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%22280%22 y2=%22220%22%3E%3Cstop offset=%220%22 stop-color=%22%237c3aed%22/%3E%3Cstop offset=%221%22 stop-color=%22%232d2d35%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22280%22 height=%22220%22 fill=%22url(%23a)%22/%3E%3Ccircle cx=%22140%22 cy=%22110%22 r=%2240%22 fill=%22none%22 stroke=%22rgba(255,255,255,0.25)%22 stroke-width=%228%22/%3E%3Ccircle cx=%22140%22 cy=%22110%22 r=%2218%22 fill=%22rgba(255,255,255,0.15)%22/%3E%3C/svg%3E')" role="img" aria-label="Инженерия"></div>
+        <div class="top-card-inner">
+          <h2 class="top-card-title">Инженер (робототехника, авиа, машиностроение)</h2>
+          <p class="top-card-desc">Конструкторы, разработка систем, импортозамещение.</p>
+        </div>
+        <div class="top-card-salary-wrap"><div class="top-card-salary">98 000 – 370 000 ₽<span> / мес</span></div></div>
+      </article>
 
-          <div class="step" data-step="5">
-            <div class="question-badge">Вопрос 6</div>
-            <h2>Что тебя больше мотивирует?</h2>
-            <p class="question-sub">Выбери один вариант</p>
-            <div class="options">
-              <label class="option"><input type="radio" name="q5" value="dev"><span class="option-emoji">💻</span><span class="option-text">Сложная техническая задача «на грани возможного»</span></label>
-              <label class="option"><input type="radio" name="q5" value="design"><span class="option-emoji">🎨</span><span class="option-text">Когда результат нравится и тебе, и людям</span></label>
-              <label class="option"><input type="radio" name="q5" value="analyst"><span class="option-emoji">📊</span><span class="option-text">Когда цифры показывают правду и помогают решать</span></label>
-              <label class="option"><input type="radio" name="q5" value="manager"><span class="option-emoji">📋</span><span class="option-text">Когда команда достигает цели вместе</span></label>
-              <label class="option"><input type="radio" name="q5" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Когда кто-то благодаря тебе «дошёл» до понимания</span></label>
-              <label class="option"><input type="radio" name="q5" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">Когда пациенту стало лучше</span></label>
-              <label class="option"><input type="radio" name="q5" value="marketer"><span class="option-emoji">📢</span><span class="option-text">Когда кампания «выстрелила» и все говорят</span></label>
-              <label class="option"><input type="radio" name="q5" value="writer"><span class="option-emoji">✍️</span><span class="option-text">Когда твой текст меняет чьё-то мнение или решение</span></label>
-              <label class="option"><input type="radio" name="q5" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">Когда проект растёт и приносит пользу</span></label>
-              <label class="option"><input type="radio" name="q5" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">Когда механизм или система работают как задумано</span></label>
-            </div>
-          </div>
+      <article class="top-card">
+        <div class="top-card-img" style="background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 280 220%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%22280%22 y2=%22220%22%3E%3Cstop offset=%220%22 stop-color=%22%237c3aed%22/%3E%3Cstop offset=%221%22 stop-color=%22%232d2d35%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22280%22 height=%22220%22 fill=%22url(%23a)%22/%3E%3Cpath d=%22M50 170 L90 130 L130 150 L170 90 L230 70%22 fill=%22none%22 stroke=%22rgba(255,255,255,0.3)%22 stroke-width=%226%22/%3E%3C/svg%3E')" role="img" aria-label="Финансы"></div>
+        <div class="top-card-inner">
+          <h2 class="top-card-title">Финансовый аналитик</h2>
+          <p class="top-card-desc">Инвестиции, риск-менеджмент, отчётность и прогнозы.</p>
+        </div>
+        <div class="top-card-salary-wrap"><div class="top-card-salary">100 000 – 200 000 ₽<span> / мес</span></div></div>
+      </article>
 
-          <div class="step" data-step="6">
-            <div class="question-badge">Вопрос 7</div>
-            <h2>Как ты относишься к рутине?</h2>
-            <p class="question-sub">Выбери один вариант</p>
-            <div class="options">
-              <label class="option"><input type="radio" name="q6" value="dev"><span class="option-emoji">💻</span><span class="option-text">Нормально, если это часть большой задачи</span></label>
-              <label class="option"><input type="radio" name="q6" value="design"><span class="option-emoji">🎨</span><span class="option-text">Скучно — люблю новое и эксперименты</span></label>
-              <label class="option"><input type="radio" name="q6" value="analyst"><span class="option-emoji">📊</span><span class="option-text">Рутина с данными бывает полезной</span></label>
-              <label class="option"><input type="radio" name="q6" value="manager"><span class="option-emoji">📋</span><span class="option-text">Рутина — часть процессов, настраиваю и оптимизирую</span></label>
-              <label class="option"><input type="radio" name="q6" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Повторение — часть обучения, это ок</span></label>
-              <label class="option"><input type="radio" name="q6" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">Есть протоколы — следую им, это важно</span></label>
-              <label class="option"><input type="radio" name="q6" value="marketer"><span class="option-emoji">📢</span><span class="option-text">Стараюсь разнообразить контент и каналы</span></label>
-              <label class="option"><input type="radio" name="q6" value="writer"><span class="option-emoji">✍️</span><span class="option-text">Ритуал написания помогает — делаю по плану</span></label>
-              <label class="option"><input type="radio" name="q6" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">Избегаю — люблю новые вызовы</span></label>
-              <label class="option"><input type="radio" name="q6" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">Регламенты и чек-листы — норма жизни</span></label>
-            </div>
-          </div>
+      <article class="top-card">
+        <div class="top-card-img" style="background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 280 220%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%22280%22 y2=%22220%22%3E%3Cstop offset=%220%22 stop-color=%22%237c3aed%22/%3E%3Cstop offset=%221%22 stop-color=%22%232d2d35%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22280%22 height=%22220%22 fill=%22url(%23a)%22/%3E%3Crect x=%2270%22 y=%2270%22 width=%2250%22 height=%2250%22 rx=%226%22 fill=%22rgba(255,255,255,0.2)%22/%3E%3Crect x=%22160%22 y=%2270%22 width=%2250%22 height=%2235%22 rx=%224%22 fill=%22rgba(255,255,255,0.15)%22/%3E%3Crect x=%22160%22 y=%22115%22 width=%2250%22 height=%2235%22 rx=%224%22 fill=%22rgba(255,255,255,0.12)%22/%3E%3C/svg%3E')" role="img" aria-label="UX/UI дизайн"></div>
+        <div class="top-card-inner">
+          <h2 class="top-card-title">UX/UI-дизайнер</h2>
+          <p class="top-card-desc">Интерфейсы, исследования пользователей, дизайн-системы.</p>
+        </div>
+        <div class="top-card-salary-wrap"><div class="top-card-salary">80 000 – 220 000 ₽<span> / мес</span></div></div>
+      </article>
 
-          <div class="step" data-step="7">
-            <div class="question-badge">Вопрос 8</div>
-            <h2>Кого из коллег ты бы позвал на свой проект?</h2>
-            <p class="question-sub">Выбери один вариант (кого тебе не хватает)</p>
-            <div class="options">
-              <label class="option"><input type="radio" name="q7" value="dev"><span class="option-emoji">💻</span><span class="option-text">Того, кто быстро сделает работающий прототип</span></label>
-              <label class="option"><input type="radio" name="q7" value="design"><span class="option-emoji">🎨</span><span class="option-text">Того, кто сделает всё красиво и понятно</span></label>
-              <label class="option"><input type="radio" name="q7" value="analyst"><span class="option-emoji">📊</span><span class="option-text">Того, кто проверит гипотезы цифрами</span></label>
-              <label class="option"><input type="radio" name="q7" value="manager"><span class="option-emoji">📋</span><span class="option-text">Того, кто соберёт команду и доведёт до дедлайна</span></label>
-              <label class="option"><input type="radio" name="q7" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Того, кто объяснит идею всем понятно</span></label>
-              <label class="option"><input type="radio" name="q7" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">Того, кто думает о людях и последствиях</span></label>
-              <label class="option"><input type="radio" name="q7" value="marketer"><span class="option-emoji">📢</span><span class="option-text">Того, кто приведёт аудиторию</span></label>
-              <label class="option"><input type="radio" name="q7" value="writer"><span class="option-emoji">✍️</span><span class="option-text">Того, кто сформулирует идеи и тексты</span></label>
-              <label class="option"><input type="radio" name="q7" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">Того, кто не боится рисковать и вести за собой</span></label>
-              <label class="option"><input type="radio" name="q7" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">Того, кто разберётся в «железе» и системах</span></label>
-            </div>
-          </div>
+      <article class="top-card">
+        <div class="top-card-img" style="background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 280 220%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%22280%22 y2=%22220%22%3E%3Cstop offset=%220%22 stop-color=%22%237c3aed%22/%3E%3Cstop offset=%221%22 stop-color=%22%232d2d35%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22280%22 height=%22220%22 fill=%22url(%23a)%22/%3E%3Crect x=%2280%22 y=%2290%22 width=%22120%22 height=%2280%22 rx=%226%22 fill=%22rgba(255,255,255,0.15)%22/%3E%3Crect x=%2295%22 y=%22105%22 width=%2290%22 height=%2250%22 rx=%224%22 fill=%22rgba(255,255,255,0.08)%22/%3E%3C/svg%3E')" role="img" aria-label="Логистика"></div>
+        <div class="top-card-inner">
+          <h2 class="top-card-title">Специалист по цепочкам поставок и логистике</h2>
+          <p class="top-card-desc">Оптимизация поставок, складские системы, аналитика.</p>
+        </div>
+        <div class="top-card-salary-wrap"><div class="top-card-salary">80 000 – 180 000 ₽<span> / мес</span></div></div>
+      </article>
 
-          <div class="step" data-step="8">
-            <div class="question-badge">Вопрос 9</div>
-            <h2>Что ты чаще делаешь в свободное время?</h2>
-            <p class="question-sub">Выбери один вариант</p>
-            <div class="options">
-              <label class="option"><input type="radio" name="q8" value="dev"><span class="option-emoji">💻</span><span class="option-text">Кодишь пет-проекты, смотришь туториалы по IT</span></label>
-              <label class="option"><input type="radio" name="q8" value="design"><span class="option-emoji">🎨</span><span class="option-text">Рисуешь, фотографируешь, смотришь дизайн</span></label>
-              <label class="option"><input type="radio" name="q8" value="analyst"><span class="option-emoji">📊</span><span class="option-text">Читаешь отчёты, копаешься в таблицах или дашбордах</span></label>
-              <label class="option"><input type="radio" name="q8" value="manager"><span class="option-emoji">📋</span><span class="option-text">Планируешь, списки, организуешь что-то</span></label>
-              <label class="option"><input type="radio" name="q8" value="teacher"><span class="option-emoji">📚</span><span class="option-text">Читаешь, смотришь курсы, объясняешь кому-то</span></label>
-              <label class="option"><input type="radio" name="q8" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">Читаешь про здоровье, помогаешь близким с советами</span></label>
-              <label class="option"><input type="radio" name="q8" value="marketer"><span class="option-emoji">📢</span><span class="option-text">Ведёшь соцсети, смотришь рекламу и тренды</span></label>
-              <label class="option"><input type="radio" name="q8" value="writer"><span class="option-emoji">✍️</span><span class="option-text">Пишешь для себя, ведёшь блог или дневник</span></label>
-              <label class="option"><input type="radio" name="q8" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">Думаешь о своих проектах, стартапах, идеях</span></label>
-              <label class="option"><input type="radio" name="q8" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">Копаешься в технике, собираешь, чинишь</span></label>
-            </div>
-          </div>
+      <article class="top-card">
+        <div class="top-card-img" style="background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 280 220%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%22280%22 y2=%22220%22%3E%3Cstop offset=%220%22 stop-color=%22%237c3aed%22/%3E%3Cstop offset=%221%22 stop-color=%22%232d2d35%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22280%22 height=%22220%22 fill=%22url(%23a)%22/%3E%3Cpath d=%22M100 140 L140 80 L180 140 L220 100 L220 160 L100 160 Z%22 fill=%22rgba(255,255,255,0.18)%22/%3E%3C/svg%3E')" role="img" aria-label="Маркетинг"></div>
+        <div class="top-card-inner">
+          <h2 class="top-card-title">Digital-маркетолог / Performance</h2>
+          <p class="top-card-desc">Таргет, контент, аналитика рекламы и воронок.</p>
+        </div>
+        <div class="top-card-salary-wrap"><div class="top-card-salary">70 000 – 150 000 ₽<span> / мес</span></div></div>
+      </article>
 
-          <div class="step" data-step="9">
-            <div class="question-badge">Вопрос 10</div>
-            <h2>Какая фраза про работу тебе ближе?</h2>
-            <p class="question-sub">Выбери один вариант</p>
-            <div class="options">
-              <label class="option"><input type="radio" name="q9" value="dev"><span class="option-emoji">💻</span><span class="option-text">«Сначала сделай, потом оптимизируй»</span></label>
-              <label class="option"><input type="radio" name="q9" value="design"><span class="option-emoji">🎨</span><span class="option-text">«Детали создают целое»</span></label>
-              <label class="option"><input type="radio" name="q9" value="analyst"><span class="option-emoji">📊</span><span class="option-text">«В данных есть ответ»</span></label>
-              <label class="option"><input type="radio" name="q9" value="manager"><span class="option-emoji">📋</span><span class="option-text">«Команда — это когда мы вместе к цели»</span></label>
-              <label class="option"><input type="radio" name="q9" value="teacher"><span class="option-emoji">📚</span><span class="option-text">«Понял сам — помоги понять другому»</span></label>
-              <label class="option"><input type="radio" name="q9" value="doctor"><span class="option-emoji">🩺</span><span class="option-text">«Сначала не навреди»</span></label>
-              <label class="option"><input type="radio" name="q9" value="marketer"><span class="option-emoji">📢</span><span class="option-text">«Главное — чтобы узнали и попробовали»</span></label>
-              <label class="option"><input type="radio" name="q9" value="writer"><span class="option-emoji">✍️</span><span class="option-text">«Слово может изменить решение»</span></label>
-              <label class="option"><input type="radio" name="q9" value="entrepreneur"><span class="option-emoji">🚀</span><span class="option-text">«Если не я, то кто?»</span></label>
-              <label class="option"><input type="radio" name="q9" value="engineer"><span class="option-emoji">⚙️</span><span class="option-text">«Надёжно и по инструкции»</span></label>
-            </div>
-          </div>
+      <article class="top-card">
+        <div class="top-card-img" style="background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 280 220%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%22280%22 y2=%22220%22%3E%3Cstop offset=%220%22 stop-color=%22%237c3aed%22/%3E%3Cstop offset=%221%22 stop-color=%22%232d2d35%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22280%22 height=%22220%22 fill=%22url(%23a)%22/%3E%3Crect x=%22125%22 y=%2270%22 width=%2230%22 height=%2280%22 rx=%224%22 fill=%22rgba(255,255,255,0.2)%22/%3E%3Crect x=%22115%22 y=%22120%22 width=%2250%22 height=%2230%22 rx=%224%22 fill=%22rgba(255,255,255,0.2)%22/%3E%3C/svg%3E')" role="img" aria-label="Медицина"></div>
+        <div class="top-card-inner">
+          <h2 class="top-card-title">Врач (узкие специальности)</h2>
+          <p class="top-card-desc">Постоянный спрос, развитие телемедицины и цифровых инструментов.</p>
+        </div>
+        <div class="top-card-salary-wrap"><div class="top-card-salary">80 000 – 200 000 ₽<span> / мес</span></div></div>
+      </article>
 
-          <div class="nav-buttons">
-            <button type="button" class="btn-back" id="backBtn" style="display: none;">← Назад</button>
-            <button type="button" id="nextBtn">Далее →</button>
-          </div>
-        </form>
+      <article class="top-card">
+        <div class="top-card-img" style="background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 280 220%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%22280%22 y2=%22220%22%3E%3Cstop offset=%220%22 stop-color=%22%237c3aed%22/%3E%3Cstop offset=%221%22 stop-color=%22%232d2d35%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22280%22 height=%22220%22 fill=%22url(%23a)%22/%3E%3Cpath d=%22M140 75 C100 75 90 130 90 150 C90 185 140 195 140 195 C140 195 190 185 190 150 C190 130 180 75 140 75 Z%22 fill=%22rgba(255,255,255,0.2)%22/%3E%3C/svg%3E')" role="img" aria-label="Психология"></div>
+        <div class="top-card-inner">
+          <h2 class="top-card-title">Психолог / Психотерапевт</h2>
+          <p class="top-card-desc">Рост запроса на ментальное здоровье, онлайн-консультирование.</p>
+        </div>
+        <div class="top-card-salary-wrap"><div class="top-card-salary">60 000 – 150 000 ₽<span> / мес</span></div></div>
+      </article>
+
+      <article class="top-card">
+        <div class="top-card-img" style="background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 280 220%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%22280%22 y2=%22220%22%3E%3Cstop offset=%220%22 stop-color=%22%237c3aed%22/%3E%3Cstop offset=%221%22 stop-color=%22%232d2d35%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22280%22 height=%22220%22 fill=%22url(%23a)%22/%3E%3Cpath d=%22M120 80 L160 80 L165 160 L115 160 Z%22 fill=%22rgba(255,255,255,0.1)%22/%3E%3Crect x=%22155%22 y=%2275%22 width=%2212%22 height=%2290%22 rx=%222%22 fill=%22rgba(255,255,255,0.2)%22/%3E%3C/svg%3E')" role="img" aria-label="Рабочие специальности"></div>
+        <div class="top-card-inner">
+          <h2 class="top-card-title">Рабочие специальности (токари, сварщики, электрики)</h2>
+          <p class="top-card-desc">Дефицит кадров в промышленности, рост оплаты квалифицированного труда.</p>
+        </div>
+        <div class="top-card-salary-wrap"><div class="top-card-salary">70 000 – 150 000 ₽<span> / мес</span></div></div>
+      </article>
+    </div>
+
+    <footer class="top-footer">
+      Зарплаты указаны в рублях в месяц (диапазон по рынку РФ). Данные ориентировочные, актуальны на 2025–2026 год.
+    </footer>
+  </div>
+
+  <div class="prof-modal-overlay" id="profModal" aria-hidden="true">
+    <div class="prof-modal" role="dialog" aria-labelledby="profModalTitle">
+      <div class="prof-modal-header" id="profModalHeader">
+        <button type="button" class="prof-modal-close" id="profModalClose" aria-label="Закрыть">×</button>
       </div>
-
-      <div id="result" class="result">
-        <div class="result-image-wrap">
-          <img class="result-image" id="resultImage" src="" alt="">
-        </div>
-        <div class="result-badge">Ваш результат</div>
-        <h2 class="result-title">Ты — <span id="resultTitle"></span></h2>
-        <p class="result-desc" id="resultDesc"></p>
-        <div class="result-chart" id="resultChart">
-          <div class="result-chart-title">📊 Баллы по профессиям</div>
-          <div id="chartBars"></div>
-        </div>
-        <div class="result-stats" id="resultStats"></div>
-        <div class="result-gallery" id="resultGallery"></div>
-        <button type="button" class="again" id="againBtn">🔄 Пройти тест снова</button>
+      <div class="prof-modal-body">
+        <h2 class="prof-modal-title" id="profModalTitle"></h2>
+        <p class="prof-modal-salary" id="profModalSalary"></p>
+        <p class="prof-modal-desc" id="profModalDesc"></p>
+        <h3 class="prof-modal-h2">Как получить эту профессию</h3>
+        <ul class="prof-modal-steps" id="profModalSteps"></ul>
       </div>
     </div>
   </div>
 
-  <script src="js/minigames.js"></script>
-  <script src="js/world.js"></script>
-  <script src="js/quiz.js"></script>
+  <script>
+    var professionDetails = [
+      { title: 'Специалист по ИИ и машинному обучению', salary: '150 000 – 520 000 ₽ / мес', desc: 'Специалисты создают и внедряют модели машинного обучения: от рекомендательных систем и чат-ботов до компьютерного зрения и обработки естественного языка (NLP). Работают с большими данными, фреймворками (TensorFlow, PyTorch) и облачными ML-сервисами. Один из самых быстрорастущих и высокооплачиваемых сегментов IT.', steps: ['Получить высшее образование по математике, информатике или прикладной математике (бакалавр/магистр).', 'Изучить Python, линейную алгебру, матстатистику и основы машинного обучения (курсы на Stepik, Coursera, Яндекс.Практикум).', 'Освоить фреймворки: TensorFlow или PyTorch, библиотеки для работы с данными (pandas, numpy, scikit-learn).', 'Собрать портфолио: пет-проекты (распознавание образов, предсказания, боты), участие в Kaggle.', 'Пойти в стажировку или на позицию junior ML-инженера, нарабатывать опыт в продуктовой команде.'] },
+      { title: 'Эксперт по кибербезопасности', salary: '120 000 – 440 000 ₽ / мес', desc: 'Занимаются защитой информации, проводят аудит и тестирование на проникновение (пентесты), настраивают SOC и реагируют на инциденты. Работают в банках, госструктурах, крупном бизнесе и специализированных компаниях. Спрос на специалистов растёт из-за увеличения киберугроз и требований регуляторов.', steps: ['Высшее образование по информационной безопасности, прикладной информатике или смежному направлению.', 'Изучить сети (TCP/IP, DNS, firewall), ОС (Linux, Windows Server), основы криптографии.', 'Получить базовые сертификаты: CompTIA Security+, (опционально) CEH, OSCP для пентеста.', 'Практика: лабы (HackTheBox, TryHackMe), участие в CTF, стажировка в SOC или отделе ИБ.', 'Развиваться в выбранном направлении: пентест, SOC, безопасность приложений или инфраструктуры.'] },
+      { title: 'Разработчик ПО (Python, Go, JS)', salary: '115 000 – 370 000 ₽ / мес', desc: 'Backend-, frontend- или fullstack-разработчики создают веб-сервисы, приложения и внутренние системы компаний. Пишут код на Python, Go, JavaScript/TypeScript и других языках. Основа цифровой экономики: без разработчиков не работают ни продукт, ни бизнес-процессы.', steps: ['Выбрать направление: backend (Python/Go/Java и т.д.), frontend (JS/React/Vue) или fullstack.', 'Пройти курсы (Яндекс.Практикум, Hexlet, Skillbox, Stepik) или самообучение по книгам и документации.', 'Изучить базы данных (SQL, NoSQL), Git, основы HTTP и API, тестирование.', 'Делать проекты для портфолио: свой сайт, бот, небольшой сервис или клон известного приложения.', 'Откликаться на стажировки и вакансии junior, готовиться к собеседованиям (алгоритмы, проекты).'] },
+      { title: 'Data Scientist / Аналитик данных', salary: '100 000 – 280 000 ₽ / мес', desc: 'Собирают, обрабатывают и анализируют данные: строят дашборды, делают отчёты и прогнозы, помогают принимать решения на основе цифр. Работают с SQL, Python, BI-инструментами (Tableau, Power BI), часто пересекаются с ML. Нужны в продукте, маркетинге, финансах и операциях.', steps: ['Математическая или техническая база: вуз или сильные курсы по статистике и анализу данных.', 'Освоить SQL, Python (pandas, numpy), визуализацию (matplotlib, seaborn) и основы статистики.', 'Изучить BI-инструменты: Tableau, Power BI или аналог; A/B-тесты и метрики продукта.', 'Практика: датасеты на Kaggle, собственные аналитические проекты, кейсы с реальными данными.', 'Стажировка или позиция junior-аналитика; рост до data scientist при углублении в ML и эксперименты.'] },
+      { title: 'DevOps / SRE-инженер', salary: '130 000 – 350 000 ₽ / мес', desc: 'Настраивают и поддерживают инфраструктуру: CI/CD, облака (Yandex Cloud, AWS, и др.), контейнеры (Docker, Kubernetes), мониторинг и автоматизация. Обеспечивают надёжность и скорость доставки изменений в прод. Связующее звено между разработкой и эксплуатацией.', steps: ['Понимание Linux, сетей и основ разработки (скрипты, один из языков — Python/Go).', 'Изучить Docker, Kubernetes, системы CI/CD (GitLab CI, GitHub Actions, Jenkins).', 'Освоить облачную платформу (Yandex Cloud, AWS или аналог) и инфраструктуру как код (Terraform, Ansible).', 'Практика: поднять свой проект в облаке, настроить пайплайн, мониторинг (Prometheus, Grafana).', 'Стажировка или junior DevOps/SRE; рост через опыт в продакшене и онколлах.'] },
+      { title: 'Инженер (робототехника, авиа, машиностроение)', salary: '98 000 – 370 000 ₽ / мес', desc: 'Проектируют и разрабатывают технические системы: от роботов и беспилотников до авиа- и машиностроительных узлов. Работают с CAD/CAM, расчётами, испытаниями. Востребованы в оборонке, гражданской авиации, промышленности и импортозамещении.', steps: ['Высшее инженерное образование по профилю: робототехника, авиастроение, машиностроение, мехатроника.', 'Углублённо изучать специализацию: конструкции, системы управления, материалы, производственные процессы.', 'Владеть CAD-системами (Компас, SolidWorks и др.), при необходимости — программирование (C++, Python).', 'Практика и дипломные проекты в партнёрстве с предприятиями, участие в инженерных конкурсах.', 'Трудоустройство в КБ, НИИ или на производство; рост через сложные проекты и повышение квалификации.'] },
+      { title: 'Финансовый аналитик', salary: '100 000 – 200 000 ₽ / мес', desc: 'Готовят отчётность, строят финансовые модели, оценивают инвестиции и риски. Работают в банках, управляющих компаниях, корпорациях и консалтинге. Нужны навыки работы с цифрами, Excel, часто — SQL и специализированное ПО.', steps: ['Высшее образование: финансы, экономика, прикладная математика или смежное.', 'Изучить финансовый учёт, корпоративные финансы, оценку активов, базовый анализ данных (Excel, SQL).', 'Полезны сертификаты: CFA (частично), FRM или отраслевые курсы (инвестиции, риск-менеджмент).', 'Практика: кейсы, стажировки в банках, фондах или финдире компаний.', 'Карьера от аналитика в отделе до ведущего специалиста или перехода в управление.'] },
+      { title: 'UX/UI-дизайнер', salary: '80 000 – 220 000 ₽ / мес', desc: 'Проектируют интерфейсы и визуальный стиль продукта: от исследований пользователей и прототипов до дизайн-систем и передачи макетов в разработку. Работают в продуктовых командах, студиях и на фрилансе.', steps: ['Изучить основы UX: пользовательские исследования, сценарии, прототипирование (Figma, Sketch).', 'Освоить визуальный дизайн: типографика, цвет, композиция, гайдлайны (Material, iOS HIG).', 'Пройдите курсы (Нетология, Skillbox, Bang Bang Education) или самообучение по книгам и практике.', 'Собрать портфолио: 3–5 кейсов (реальные или учебные) с описанием задачи, процесса и результата.', 'Стажировка или junior в студии/продукте; рост через обратную связь и сложные проекты.'] },
+      { title: 'Специалист по цепочкам поставок и логистике', salary: '80 000 – 180 000 ₽ / мес', desc: 'Организуют закупки, складирование и доставку товаров. Оптимизируют маршруты и запасы, работают с WMS, TMS и аналитикой. Востребованы в ритейле, производстве и логистических компаниях.', steps: ['Образование: логистика, менеджмент, экономика или смежное; возможен переход из смежных областей.', 'Изучить основы цепочек поставок, складской и транспортной логистики, учёт запасов.', 'Освоить Excel на продвинутом уровне, при необходимости — 1С, WMS/TMS, Power BI.', 'Практика: стажировка в отделе логистики или складе, кейсы по оптимизации.', 'Карьера от координатора/аналитика до руководителя направления или руководителя склада.'] },
+      { title: 'Digital-маркетолог / Performance', salary: '70 000 – 150 000 ₽ / мес', desc: 'Настраивают и ведут рекламу в интернете (таргет, контекст, продвижение), анализируют воронки и метрики. Работают в агентствах, у рекламодателей или на себя. Нужны навыки аналитики и понимание продукта и аудитории.', steps: ['Изучить основы маркетинга и digital: воронка, метрики, каналы (Яндекс.Директ, VK Реклама, таргет).', 'Освоить аналитику: Яндекс.Метрика, Google Analytics, коллтрекинг, сквозная аналитика.', 'Практика: свои проекты, стажировка в агентстве или у рекламодателя, сертификаты (Яндекс, Google).', 'Развивать креатив и копирайтинг для креативов и лендингов.', 'Рост от исполнителя до руководителя отдела или специализации (performance, контент, brand).'] },
+      { title: 'Врач (узкие специальности)', salary: '80 000 – 200 000 ₽ / мес', desc: 'Врачи лечат пациентов, ставят диагнозы и назначают лечение. Узкие специальности (хирургия, терапия, диагностика и др.) и телемедицина остаются востребованными. Работа связана с постоянным обучением и развитием практических навыков.', steps: ['Получить высшее медицинское образование (6 лет), затем ординатуру по выбранной специальности.', 'Регулярно проходить повышение квалификации и разбирать клинические случаи.', 'Развивать навыки работы с медоборудованием и цифровыми системами (медкарты, телемедицина).', 'Практика в поликлиниках, стационарах или частных клиниках; возможность научной деятельности.', 'Карьера от врача до заведующего отделением, эксперта или совмещения с преподаванием.'] },
+      { title: 'Психолог / Психотерапевт', salary: '60 000 – 150 000 ₽ / мес', desc: 'Помогают людям с эмоциональными и поведенческими трудностями: консультирование, психотерапия, диагностика. Растёт запрос на ментальное здоровье и онлайн-формат. Работа в клиниках, центрах, корпорациях или частная практика.', steps: ['Высшее образование по психологии (клиническая, консультативная или смежная специализация).', 'Для психотерапии — дополнительное обучение по одному из подходов (КПТ, гештальт, психоанализ и др.).', 'Прохождение личной терапии и супервизии, соблюдение этического кодекса.', 'Практика: консультации под супервизией, волонтёрство, затем самостоятельный приём.', 'Рост через специализацию, супервизию, преподавание или открытие своего кабинета/онлайн-практики.'] },
+      { title: 'Рабочие специальности (токари, сварщики, электрики)', salary: '70 000 – 150 000 ₽ / мес', desc: 'Квалифицированные рабочие изготавливают детали, монтируют и обслуживают оборудование. Дефицит кадров в промышленности и ЖКХ ведёт к росту оплаты и программ переобучения. Важны разряды, допуски и опыт.', steps: ['Получить образование в колледже/техникуме или на курсах переподготовки по выбранной специальности.', 'Получить разряд и при необходимости допуски (например, по электробезопасности).', 'Практика на производстве или в учебно-производственном комбинате, наставничество.', 'Повышать разряд и осваивать смежные операции для роста зарплаты и возможностей.', 'Карьера от рабочего до бригадира, мастера или узкого эксперта на сложном оборудовании.'] }
+    ];
+
+    var modal = document.getElementById('profModal');
+    var modalTitle = document.getElementById('profModalTitle');
+    var modalSalary = document.getElementById('profModalSalary');
+    var modalDesc = document.getElementById('profModalDesc');
+    var modalSteps = document.getElementById('profModalSteps');
+    var modalClose = document.getElementById('profModalClose');
+
+    function openProfession(id) {
+      var p = professionDetails[id];
+      if (!p) return;
+      modalTitle.textContent = p.title;
+      modalSalary.textContent = p.salary;
+      modalDesc.textContent = p.desc;
+      modalSteps.innerHTML = p.steps.map(function(s) { return '<li>' + s + '</li>'; }).join('');
+      modal.setAttribute('aria-hidden', 'false');
+      modal.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('.top-card').forEach(function(card, i) {
+      card.setAttribute('data-id', i);
+      card.addEventListener('click', function() { openProfession(parseInt(card.getAttribute('data-id'), 10)); });
+    });
+    modalClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', function(e) { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
+  </script>
 </body>
 </html>
